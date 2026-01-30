@@ -1,0 +1,93 @@
+#  l_i18n
+
+**A lightweight, dependency-free internationalization engine for React and Next.js**
+
+[![npm version](https://img.shields.io/npm/v/l_i18n.svg?style=flat-square)](https://www.npmjs.com/package/l_i18n)
+[![bundle size](https://img.shields.io/bundlephobia/minzip/l_i18n?style=flat-square&label=bundle%20size)](https://bundlephobia.com/package/l_i18n)
+[![license](https://img.shields.io/npm/l/l_i18n?style=flat-square)](https://github.com/Hassool/l_i18n/blob/main/LICENSE)
+
+---
+
+## Why l_i18n?
+
+Most i18n libraries are heavy, complex, and require extensive configuration. **l_i18n** takes a different approach:
+
+| Feature | l_i18n | Others |
+|---------|--------|--------|
+| **Bundle Size** | ~5KB | 20-50KB+ |
+| **Dependencies** | Zero | Multiple |
+| **RTL Support** | Built-in | Plugin/Extra |
+| **Setup Time** | < 5 min | 30+ min |
+| **Learning Curve** | Minimal | Steep |
+
+---
+
+##  Key Features
+
+-  **Zero Dependencies** — Pure React implementation with no external packages
+-  **Instant Switching** — In-memory caching for blazing-fast language changes
+-  **RTL Support** — Automatic right-to-left handling for Arabic, Hebrew, and more
+-  **Type Safe** — Full TypeScript definitions included
+-  **Tiny Bundle** — ~5KB minified + gzipped
+-  **Next.js Ready** — Works with App Router and Pages Router
+-  **Modular** — Split translations by feature for better organization
+
+---
+
+## Quick Example
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function Welcome() {
+  const { t, changeLanguage, lang, isRTL } = useTranslation();
+
+  return (
+    <div dir={isRTL ? "rtl" : "ltr"}>
+      <h1>{t("home.greeting", { name: "World" })}</h1>
+      <button onClick={() => changeLanguage(lang === "en" ? "ar" : "en")}>
+         Switch Language
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Get Started in 3 Steps
+
+```bash
+# 1. Install
+npm install l_i18n
+
+# 2. Wrap your app with TranslationProvider
+# 3. Use the useTranslation() hook anywhere
+```
+
+ [**Read the Getting Started Guide →**](/getting-started)
+
+---
+
+## v1.0 Highlights
+
+-  Improved TypeScript support with better generic types
+-  Smarter interpolation with `{variable}` syntax
+-  Enhanced module loading with fallback support
+-  Automatic RTL detection and DOM updates
+-  SSR-safe with Next.js App Router compatibility
+
+---
+
+## Next Steps
+
+| Page | Description |
+|------|-------------|
+| [Getting Started](/getting-started) | Installation and setup guide |
+| [Features](/features) | Full feature documentation |
+| [API Reference](/api-reference) | Hooks, functions, and types |
+| [Contributing](/contributing) | How to contribute |
+
+---
+
+Built with ❤️ by [Hassool](https://github.com/Hassool) for the React community

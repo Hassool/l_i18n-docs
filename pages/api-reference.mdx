@@ -1,0 +1,323 @@
+# 🧠 API Reference
+
+Complete reference for all exports from **l_i18n**.
+
+---
+
+## useTranslation()
+
+The primary hook for accessing translations and language controls.
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function Component() {
+  const {
+    t,                    // Translation function
+    lang,                 // Current language code
+    language,             // Alias for lang
+    changeLanguage,       // Switch language function
+    setLanguage,          // Deprecated alias for changeLanguage
+    isRTL,                // Is current language RTL?
+    loading,              // Is translations loading?
+    isLoading,            // Alias for loading
+    error,                // Error message if fetch failed
+    availableLanguages,   // List of available language codes
+    languageNames,        // Map of code → display name
+    translations          // Raw translations object
+  } = useTranslation();
+}
+```
+
+### Return Values
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `t` | `(key, params?, module?) => string` | Main translation function |
+| `lang` | `string` | Current language code (e.g., `"en"`) |
+| `language` | `string` | Alias for `lang` |
+| `changeLanguage` | `(lang: string) => Promise<void>` | Switch to a different language |
+| `setLanguage` | `(lang: string) => Promise<void>` | ⚠️ Deprecated, use `changeLanguage` |
+| `isRTL` | `boolean` | `true` if current language is RTL |
+| `loading` | `boolean` | `true` while fetching translations |
+| `isLoading` | `boolean` | Alias for `loading` |
+| `error` | `string \| null` | Error message if fetch failed |
+| `availableLanguages` | `string[]` | Array of available language codes |
+| `languageNames` | `Record<string, string>` | Map of language codes to display names |
+| `translations` | `Record<string, any>` | Raw translations object |
+
+---
+
+## The t() Function
+
+The translation function with interpolation and fallback support.
+
+### Signature
+
+```typescript
+t(
+  key: string,
+  params?: Record<string, any> | string,
+  moduleName?: string | null
+): string
+```
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `key` | `string` | The translation key using dot notation |
+| `params` | `object \| string` | Variables for interpolation, OR a fallback string |
+| `moduleName` | `string \| null` | (Advanced) Target a specific module when using sorted mode |
+
+---
+
+### Examples
+
+#### Basic Key Lookup
+
+```jsx
+// Translation: { "home": { "title": "Welcome" } }
+t("home.title")  // → "Welcome"
+```
+
+#### With Interpolation
+
+```jsx
+// Translation: { "greeting": "Hello {name}!" }
+t("greeting", { name: "Yacine" })  // → "Hello Yacine!"
+```
+
+#### Multiple Variables
+
+```jsx
+// Translation: "You have {count} unread {type}"
+t("messages", { count: 5, type: "emails" })
+// → "You have 5 unread emails"
+```
+
+#### Fallback Text
+
+If the key doesn't exist, return a fallback:
+
+```jsx
+t("nonexistent.key", "Default Text")
+// → "Default Text"
+```
+
+#### Target Specific Module
+
+For advanced sorted/lazy-loading setups:
+
+```jsx
+t("title", null, "home")
+// Looks for "title" inside the "home" module only
+```
+
+---
+
+## TranslationProvider
+
+The context provider that wraps your application.
+
+```jsx
+import { TranslationProvider } from "l_i18n";
+
+<TranslationProvider
+  config={TRANSLATION_CONFIG}
+  localModules={modules}
+  modules={['home', 'auth']}  // Optional: specific modules to load
+  sort={false}                // Optional: enable sorted/modular fetching
+>
+  <App />
+</TranslationProvider>
+```
+
+### Props
+
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `TranslationConfig` | ✅ | Configuration object |
+| `localModules` | `Record<string, Record<string, any>>` | — | Local translation modules |
+| `modules` | `string[]` | — | List of modules to load |
+| `sort` | `boolean` | — | Enable modular/sorted loading |
+| `children` | `ReactNode` | ✅ | Your application |
+
+---
+
+## TranslationConfig
+
+Configuration object type definition.
+
+```typescript
+interface TranslationConfig {
+  // Required
+  AVAILABLE_LANGUAGES: string[];
+  DEFAULT_LANGUAGE: string;
+  
+  // Optional
+  RTL_LANGUAGES?: string[];
+  ENABLE_CACHING?: boolean;
+  API_ENDPOINT?: string;
+  LANGUAGE_NAMES?: Record<string, string>;
+  localModules?: Record<string, Record<string, any>>;
+}
+```
+
+### Example
+
+```javascript filename="lt.config.js"
+export const TRANSLATION_CONFIG = {
+  AVAILABLE_LANGUAGES: ['en', 'ar', 'fr', 'es'],
+  DEFAULT_LANGUAGE: 'en',
+  RTL_LANGUAGES: ['ar', 'he', 'fa', 'ur'],
+  ENABLE_CACHING: true,
+  LANGUAGE_NAMES: {
+    en: 'English',
+    ar: 'العربية',
+    fr: 'Français',
+    es: 'Español'
+  }
+};
+```
+
+---
+
+## Utility Functions
+
+### buildModuleConfig()
+
+Builds a normalized translation modules object with English fallback.
+
+```javascript
+import { buildModuleConfig } from "l_i18n";
+
+const translations = {
+  home: {
+    en: { title: "Welcome", cta: "Start" },
+    ar: { title: "أهلاً" }  // Missing "cta" will fallback to English
+  }
+};
+
+const modules = buildModuleConfig(translations);
+// Result: home.ar.cta = "Start" (from English fallback)
+```
+
+### deepMerge()
+
+Deep merges two objects.
+
+```javascript
+import { deepMerge } from "l_i18n";
+
+const result = deepMerge(
+  { a: 1, b: { c: 2 } },
+  { b: { d: 3 } }
+);
+// → { a: 1, b: { c: 2, d: 3 } }
+```
+
+### deepEqual()
+
+Checks deep equality of two objects.
+
+```javascript
+import { deepEqual } from "l_i18n";
+
+deepEqual({ a: 1 }, { a: 1 });  // → true
+deepEqual({ a: 1 }, { a: 2 });  // → false
+```
+
+### isObject()
+
+Checks if a value is a plain object.
+
+```javascript
+import { isObject } from "l_i18n";
+
+isObject({});      // → true
+isObject([]);      // → false
+isObject(null);    // → false
+```
+
+---
+
+## TypeScript Types
+
+All types are exported for use in your application:
+
+```typescript
+import type {
+  TranslationConfig,
+  TranslationContextValue,
+  TranslationProviderProps
+} from "l_i18n";
+```
+
+### TranslationContextValue
+
+```typescript
+interface TranslationContextValue {
+  translations: Record<string, any>;
+  lang: string;
+  language: string;
+  changeLanguage: (lang: string) => Promise<void>;
+  setLanguage: (lang: string) => Promise<void>;
+  loading: boolean;
+  isLoading: boolean;
+  error: string | null;
+  t: (key: string, params?: Record<string, any> | string, moduleName?: string | null) => string;
+  isRTL: boolean;
+  availableLanguages: string[];
+  languageNames: Record<string, string>;
+}
+```
+
+---
+
+## Common Patterns
+
+### Language Switcher Component
+
+```jsx
+function LanguageSwitcher() {
+  const { lang, changeLanguage, availableLanguages, languageNames } = useTranslation();
+
+  return (
+    <select value={lang} onChange={(e) => changeLanguage(e.target.value)}>
+      {availableLanguages.map((code) => (
+        <option key={code} value={code}>
+          {languageNames[code] || code}
+        </option>
+      ))}
+    </select>
+  );
+}
+```
+
+### RTL-Aware Layout
+
+```jsx
+function Layout({ children }) {
+  const { isRTL, lang } = useTranslation();
+
+  return (
+    <div dir={isRTL ? "rtl" : "ltr"} lang={lang}>
+      {children}
+    </div>
+  );
+}
+```
+
+### Loading State
+
+```jsx
+function App() {
+  const { loading, error } = useTranslation();
+
+  if (loading) return <div>Loading translations...</div>;
+  if (error) return <div>Error: {error}</div>;
+
+  return <MainContent />;
+}
+```

@@ -1,0 +1,374 @@
+#  Examples & Recipes
+
+Common patterns and real-world examples for using **l_i18n** in your applications.
+
+---
+
+## Language Switcher Component
+
+A reusable dropdown component for switching languages:
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function LanguageSwitcher() {
+  const { lang, changeLanguage, availableLanguages, languageNames } = useTranslation();
+
+  return (
+    <select 
+      value={lang} 
+      onChange={(e) => changeLanguage(e.target.value)}
+      className="language-switcher"
+    >
+      {availableLanguages.map((code) => (
+        <option key={code} value={code}>
+          {languageNames[code] || code.toUpperCase()}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export default LanguageSwitcher;
+```
+
+---
+
+## Flag-Based Language Switcher
+
+A visually appealing language switcher with flag icons:
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+const FLAGS = {
+  en: "🇺🇸",
+  ar: "🇸🇦",
+  fr: "🇫🇷",
+  es: "🇪🇸",
+  de: "🇩🇪",
+  ja: "🇯🇵"
+};
+
+function FlagSwitcher() {
+  const { lang, changeLanguage, availableLanguages } = useTranslation();
+
+  return (
+    <div className="flex gap-2">
+      {availableLanguages.map((code) => (
+        <button
+          key={code}
+          onClick={() => changeLanguage(code)}
+          className={`text-2xl p-2 rounded ${
+            lang === code ? "bg-blue-500/20 ring-2 ring-blue-500" : "hover:bg-gray-100"
+          }`}
+          aria-label={`Switch to ${code}`}
+        >
+          {FLAGS[code] || code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+```
+
+---
+
+## RTL-Aware Layout Component
+
+A wrapper that automatically handles RTL direction:
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function RTLLayout({ children }) {
+  const { isRTL, lang } = useTranslation();
+
+  return (
+    <div 
+      dir={isRTL ? "rtl" : "ltr"} 
+      lang={lang}
+      className={isRTL ? "font-arabic" : "font-sans"}
+    >
+      {children}
+    </div>
+  );
+}
+
+export default RTLLayout;
+```
+
+### With Tailwind CSS
+
+```jsx
+function RTLCard({ title, description }) {
+  const { isRTL } = useTranslation();
+
+  return (
+    <div className={`
+      p-4 border rounded-lg
+      ${isRTL ? "text-right" : "text-left"}
+    `}>
+      <h3 className="rtl:font-bold">{title}</h3>
+      <p className="rtl:leading-relaxed">{description}</p>
+    </div>
+  );
+}
+```
+
+---
+
+## Form with Translated Labels
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function ContactForm() {
+  const { t, isRTL } = useTranslation();
+
+  return (
+    <form dir={isRTL ? "rtl" : "ltr"}>
+      <div className="mb-4">
+        <label>{t("form.name")}</label>
+        <input 
+          type="text" 
+          placeholder={t("form.namePlaceholder")}
+        />
+      </div>
+      
+      <div className="mb-4">
+        <label>{t("form.email")}</label>
+        <input 
+          type="email" 
+          placeholder={t("form.emailPlaceholder")}
+        />
+      </div>
+      
+      <div className="mb-4">
+        <label>{t("form.message")}</label>
+        <textarea 
+          placeholder={t("form.messagePlaceholder")}
+          rows={4}
+        />
+      </div>
+      
+      <button type="submit">
+        {t("form.submit")}
+      </button>
+    </form>
+  );
+}
+```
+
+**Translation file:**
+
+```javascript
+// translations/form.js
+export const FORM_EN = {
+  name: "Full Name",
+  namePlaceholder: "Enter your name",
+  email: "Email Address",
+  emailPlaceholder: "you@example.com",
+  message: "Message",
+  messagePlaceholder: "How can we help?",
+  submit: "Send Message"
+};
+
+export const FORM_AR = {
+  name: "الاسم الكامل",
+  namePlaceholder: "أدخل اسمك",
+  email: "البريد الإلكتروني",
+  emailPlaceholder: "you@example.com",
+  message: "الرسالة",
+  messagePlaceholder: "كيف يمكننا مساعدتك؟",
+  submit: "إرسال الرسالة"
+};
+```
+
+---
+
+## Navigation with Translations
+
+```jsx
+import { useTranslation } from "l_i18n";
+import Link from "next/link";
+
+function Navigation() {
+  const { t, isRTL } = useTranslation();
+
+  const navItems = [
+    { href: "/", key: "nav.home" },
+    { href: "/about", key: "nav.about" },
+    { href: "/products", key: "nav.products" },
+    { href: "/contact", key: "nav.contact" }
+  ];
+
+  return (
+    <nav dir={isRTL ? "rtl" : "ltr"} className="flex gap-4">
+      {navItems.map((item) => (
+        <Link 
+          key={item.href} 
+          href={item.href}
+          className="hover:text-blue-500"
+        >
+          {t(item.key)}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+```
+
+---
+
+## Dynamic Pluralization
+
+Handle singular/plural forms:
+
+```jsx
+function ItemCount({ count }) {
+  const { t, lang } = useTranslation();
+
+  // Choose the right key based on count
+  const getItemKey = (count) => {
+    if (count === 0) return "items.zero";
+    if (count === 1) return "items.one";
+    return "items.many";
+  };
+
+  return (
+    <span>
+      {t(getItemKey(count), { count })}
+    </span>
+  );
+}
+```
+
+**Translations:**
+
+```javascript
+export const ITEMS_EN = {
+  zero: "No items",
+  one: "1 item",
+  many: "{count} items"
+};
+
+export const ITEMS_AR = {
+  zero: "لا عناصر",
+  one: "عنصر واحد",
+  many: "{count} عناصر"
+};
+```
+
+---
+
+## Loading State Handler
+
+Show a skeleton while translations load:
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function TranslatedContent({ translationKey }) {
+  const { t, loading } = useTranslation();
+
+  if (loading) {
+    return <div className="animate-pulse bg-gray-200 h-4 w-32 rounded" />;
+  }
+
+  return <span>{t(translationKey)}</span>;
+}
+```
+
+---
+
+## Date & Time Formatting
+
+Combine with `Intl.DateTimeFormat` for localized dates:
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+function LocalizedDate({ date }) {
+  const { lang } = useTranslation();
+
+  const formatted = new Intl.DateTimeFormat(lang, {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }).format(new Date(date));
+
+  return <time dateTime={date}>{formatted}</time>;
+}
+
+// Usage: <LocalizedDate date="2025-01-30" />
+// EN: "Thursday, January 30, 2025"
+// AR: "الخميس، ٣٠ يناير ٢٠٢٥"
+```
+
+---
+
+## Currency Formatting
+
+```jsx
+import { useTranslation } from "l_i18n";
+
+const CURRENCY_MAP = {
+  en: "USD",
+  ar: "SAR",
+  fr: "EUR",
+  es: "EUR"
+};
+
+function Price({ amount }) {
+  const { lang } = useTranslation();
+  const currency = CURRENCY_MAP[lang] || "USD";
+
+  const formatted = new Intl.NumberFormat(lang, {
+    style: 'currency',
+    currency
+  }).format(amount);
+
+  return <span>{formatted}</span>;
+}
+
+// Usage: <Price amount={99.99} />
+// EN: "$99.99"
+// AR: "٩٩٫٩٩ ر.س.‏"
+// FR: "99,99 €"
+```
+
+---
+
+## SEO with Translated Meta Tags
+
+```jsx
+import Head from "next/head";
+import { useTranslation } from "l_i18n";
+
+function SEO({ page }) {
+  const { t, lang } = useTranslation();
+
+  return (
+    <Head>
+      <html lang={lang} />
+      <title>{t(`seo.${page}.title`)}</title>
+      <meta name="description" content={t(`seo.${page}.description`)} />
+      <meta property="og:title" content={t(`seo.${page}.title`)} />
+      <meta property="og:description" content={t(`seo.${page}.description`)} />
+      <meta property="og:locale" content={lang} />
+    </Head>
+  );
+}
+```
+
+---
+
+## Next Steps
+
+| Page | Description |
+|------|-------------|
+| [Getting Started](/getting-started) | Installation and setup |
+| [API Reference](/api-reference) | Complete API documentation |
+| [Features](/features) | All features explained |

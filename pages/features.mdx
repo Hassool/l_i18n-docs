@@ -1,0 +1,264 @@
+#  Features
+
+**l_i18n** is designed to be simple yet powerful. Here's everything it offers:
+
+---
+
+##  Zero Dependencies
+
+Built entirely with React's built-in APIs. No external packages means:
+- Smaller bundle size
+- No version conflicts
+- No security vulnerabilities from third-party code
+- Easier maintenance
+
+---
+
+##  Instant Language Switching
+
+Translations are cached in memory after the first load. Switching languages is instantaneous:
+
+```jsx
+const { changeLanguage } = useTranslation();
+
+// Switch happens instantly, no loading state
+await changeLanguage("ar");
+```
+
+### Performance Metrics
+
+| Metric | Value |
+|--------|-------|
+| **Initial Load** | < 1ms (when cached) |
+| **Language Switch** | < 10ms |
+| **Bundle Size** | ~5KB (minified + gzipped) |
+
+---
+
+##  Automatic RTL Support
+
+When you switch to an RTL language, the library automatically:
+
+1. Updates `document.documentElement.dir` to `"rtl"`
+2. Updates `document.documentElement.lang` to the language code
+
+### Configuration
+
+```javascript filename="lt.config.js"
+export const TRANSLATION_CONFIG = {
+  RTL_LANGUAGES: ['ar', 'he', 'fa', 'ur'],
+  // ...
+};
+```
+
+### Usage in Components
+
+```jsx
+function Layout({ children }) {
+  const { isRTL } = useTranslation();
+
+  return (
+    <div dir={isRTL ? "rtl" : "ltr"}>
+      {children}
+    </div>
+  );
+}
+```
+
+### Works Great With
+
+- **Tailwind CSS** — Use `rtl:` modifiers like `rtl:text-right`
+- **CSS Logical Properties** — `margin-inline-start`, `padding-inline-end`
+- **Standard CSS** — `[dir="rtl"]` selectors
+
+---
+
+##  Full TypeScript Support
+
+Complete type definitions for a great developer experience:
+
+```typescript
+import { useTranslation, TranslationConfig } from "l_i18n";
+
+// Fully typed hook return
+const { t, lang, isRTL, changeLanguage } = useTranslation();
+
+// Type-safe config
+const config: TranslationConfig = {
+  AVAILABLE_LANGUAGES: ['en', 'ar'],
+  DEFAULT_LANGUAGE: 'en',
+  RTL_LANGUAGES: ['ar'],
+  ENABLE_CACHING: true
+};
+```
+
+---
+
+##  Modular Translation Structure
+
+Organize translations by feature for better maintainability:
+
+```
+src/translations/
+├── index.js       # Module registry
+├── home.js        # Home page translations
+├── auth.js        # Login, signup, forgot password
+├── dashboard.js   # Dashboard translations
+└── settings.js    # Settings page translations
+```
+
+### Example Module
+
+```javascript filename="src/translations/auth.js"
+export const AUTH_EN = {
+  login: {
+    title: "Welcome Back",
+    email: "Email Address",
+    password: "Password",
+    submit: "Sign In",
+    forgot: "Forgot password?"
+  },
+  signup: {
+    title: "Create Account",
+    submit: "Sign Up"
+  }
+};
+
+export const AUTH_AR = {
+  login: {
+    title: "مرحباً بعودتك",
+    email: "البريد الإلكتروني",
+    password: "كلمة المرور",
+    submit: "تسجيل الدخول",
+    forgot: "نسيت كلمة المرور؟"
+  },
+  signup: {
+    title: "إنشاء حساب",
+    submit: "سجل الآن"
+  }
+};
+```
+
+### Usage
+
+```jsx
+// Access nested keys with dot notation
+t("auth.login.title")    // "Welcome Back"
+t("auth.login.email")    // "Email Address"
+t("auth.signup.submit")  // "Sign Up"
+```
+
+---
+
+##  Smart Interpolation
+
+Replace placeholders with dynamic values:
+
+```javascript
+// Translation key
+"greeting": "Hello {name}, you have {count} messages"
+
+// Usage
+t("greeting", { name: "Yacine", count: 5 })
+// → "Hello Yacine, you have 5 messages"
+```
+
+### Fallback Support
+
+If a key is missing, provide a fallback:
+
+```javascript
+t("missing.key", "Default Text")
+// → "Default Text"
+```
+
+---
+
+##  Next.js & SSR Ready
+
+Works seamlessly with:
+
+-  Next.js App Router (React Server Components)
+-  Next.js Pages Router
+-  Static Site Generation (SSG)
+-  Server-Side Rendering (SSR)
+
+### SSR-Safe Implementation
+
+The library uses safe browser checks and won't break during server rendering:
+
+```javascript
+// Automatically handled - no window errors on server
+const saved = safeLocalStorage.get("app_language");
+```
+
+---
+
+##  Central Configuration
+
+One config file controls everything:
+
+```javascript filename="lt.config.js"
+export const TRANSLATION_CONFIG = {
+  // Required
+  AVAILABLE_LANGUAGES: ['en', 'ar', 'fr', 'es'],
+  DEFAULT_LANGUAGE: 'en',
+  
+  // Optional
+  RTL_LANGUAGES: ['ar', 'he', 'fa', 'ur'],
+  ENABLE_CACHING: true,
+  API_ENDPOINT: '/api/translations',
+  
+  // Display names for language switchers
+  LANGUAGE_NAMES: {
+    en: 'English',
+    ar: 'العربية',
+    fr: 'Français',
+    es: 'Español'
+  }
+};
+```
+
+---
+
+##  Persistent Language Selection
+
+User's language preference is automatically saved to `localStorage` and restored on next visit:
+
+```javascript
+// Saved automatically when language changes
+localStorage.setItem("app_language", "ar");
+
+// Restored automatically on app load
+const savedLang = localStorage.getItem("app_language");
+```
+
+---
+
+##  Remote Translations (Optional)
+
+Fetch translations from an API for dynamic updates:
+
+```javascript filename="lt.config.js"
+export const TRANSLATION_CONFIG = {
+  API_ENDPOINT: '/api/translations',
+  // Falls back to local modules if API fails
+  // ...
+};
+```
+
+### API Response Format
+
+```json
+GET /api/translations?lang=en
+
+{
+  "home": {
+    "title": "Welcome",
+    "subtitle": "..."
+  },
+  "auth": {
+    "login": { ... }
+  }
+}
+```

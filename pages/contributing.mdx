@@ -1,0 +1,136 @@
+#  Contributing
+
+We welcome contributions from the community! Here's how you can help make **l_i18n** even better.
+
+---
+
+## Ways to Contribute
+
+-  **Report Bugs** — Found an issue? Open a GitHub issue
+-  **Suggest Features** — Have an idea? We'd love to hear it
+-  **Improve Docs** — Help make the documentation clearer
+-  **Submit PRs** — Fix bugs or add features
+
+---
+
+## Development Setup
+
+```bash
+# 1. Fork and clone the repository
+git clone https://github.com/YOUR_USERNAME/l_i18n.git
+cd l_i18n
+
+# 2. Install dependencies
+npm install
+
+# 3. Build the project
+npm run build
+
+# 4. Link for local testing
+npm link
+```
+
+---
+
+## Project Structure
+
+```
+l_i18n/
+├── src/
+│   ├── index.js              # Main exports
+│   ├── types.d.ts            # TypeScript definitions
+│   ├── core/
+│   │   ├── buildConfig.js    # Module builder
+│   │   ├── utils.js          # Utility functions
+│   │   └── ssrSafe.js        # SSR-safe helpers
+│   └── provider/
+│       └── TranslationProvider.js  # Main Provider + Hook
+├── dist/                     # Built output
+├── package.json
+└── README.md
+```
+
+---
+
+## Guidelines
+
+### Code Style
+
+- Use **ES6+** features
+- Keep functions **small and focused**
+- Add **JSDoc comments** for public APIs
+- Maintain **zero dependencies**
+
+### Pull Requests
+
+1. **Open an issue first** to discuss the change
+2. **Fork the repository** and create a branch
+3. **Write clear commit messages**
+4. **Update documentation** if needed
+5. **Submit the PR** with a clear description
+
+### Commit Messages
+
+Follow conventional commits:
+
+```
+feat: add pluralization support
+fix: handle missing translation keys gracefully
+docs: update API reference
+chore: update build config
+```
+
+---
+
+## Running Tests
+
+```bash
+# Run tests (coming soon)
+npm test
+
+# Build and verify
+npm run build
+```
+
+---
+
+## Releasing
+
+Releases are handled by maintainers:
+
+```bash
+# 1. Update version in package.json
+# 2. Update CHANGELOG.md
+# 3. Create a release commit
+git commit -m "chore: release v1.0.1"
+
+# 4. Tag and push
+git tag v1.0.1
+git push origin main --tags
+
+# 5. Publish to npm
+npm publish
+```
+
+---
+
+## Code of Conduct
+
+Be respectful and inclusive. We're all here to learn and build together.
+
+---
+
+## Need Help?
+
+-  Open a [GitHub Issue](https://github.com/Hassool/l_i18n/issues)
+-  Start a [Discussion](https://github.com/Hassool/l_i18n/discussions)
+
+---
+
+## License
+
+MIT © [Hassool](https://github.com/Hassool)
+
+---
+
+Built with ❤️ for the React community

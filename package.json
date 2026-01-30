@@ -1,0 +1,21 @@
+{
+  "name": "l_i18n-docs",
+  "version": "1.0.0",
+  "description": "Documentation for l_i18n - A lightweight React internationalization engine",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^14.2.0",
+    "nextra": "^3.2.0",
+    "nextra-theme-docs": "^3.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "typescript": "latest"
+  }
+}

@@ -1,0 +1,320 @@
+#  FAQ & Troubleshooting
+
+Common questions and solutions for **l_i18n**.
+
+---
+
+## Frequently Asked Questions
+
+### How do I change the default language?
+
+Set `DEFAULT_LANGUAGE` in your configuration:
+
+```javascript
+// lt.config.js
+export const TRANSLATION_CONFIG = {
+  DEFAULT_LANGUAGE: 'fr', // French as default
+  AVAILABLE_LANGUAGES: ['en', 'fr', 'ar'],
+  // ...
+};
+```
+
+---
+
+### How do I add a new language?
+
+1. Add the language code to `AVAILABLE_LANGUAGES`
+2. Create translations for that language
+3. (Optional) Add to `LANGUAGE_NAMES` for display
+
+```javascript
+// lt.config.js
+export const TRANSLATION_CONFIG = {
+  AVAILABLE_LANGUAGES: ['en', 'ar', 'fr', 'de'], // Added German
+  LANGUAGE_NAMES: {
+    en: 'English',
+    ar: 'العربية',
+    fr: 'Français',
+    de: 'Deutsch' // German display name
+  }
+};
+```
+
+```javascript
+// translations/home.js
+export const HOME_DE = {
+  title: "Willkommen {name}!",
+  subtitle: "Eine minimale und leistungsstarke Übersetzungs-Engine."
+};
+```
+
+---
+
+### How do I handle missing translations?
+
+If a key is missing, `t()` returns the key itself. You can provide a fallback:
+
+```jsx
+// Returns "Default Text" if key doesn't exist
+t("missing.key", "Default Text")
+```
+
+The `buildModuleConfig()` utility also automatically fills missing keys from English:
+
+```javascript
+import { buildModuleConfig } from "l_i18n";
+
+const modules = buildModuleConfig({
+  home: {
+    en: { title: "Welcome", cta: "Start" },
+    ar: { title: "أهلاً" } // Missing "cta" auto-filled from English
+  }
+});
+```
+
+---
+
+### Can I use it without Next.js?
+
+Yes! l_i18n works with any React application:
+
+```jsx
+// Vite, Create React App, etc.
+import { TranslationProvider } from "l_i18n";
+
+function App() {
+  return (
+    <TranslationProvider config={config} localModules={modules}>
+      <YourApp />
+    </TranslationProvider>
+  );
+}
+```
+
+---
+
+### How do I fetch translations from an API?
+
+Set the `API_ENDPOINT` in your config:
+
+```javascript
+export const TRANSLATION_CONFIG = {
+  API_ENDPOINT: '/api/translations',
+  // ...
+};
+```
+
+Your API should return translations in this format:
+
+```json
+GET /api/translations?lang=en
+
+{
+  "home": {
+    "title": "Welcome",
+    "subtitle": "..."
+  },
+  "auth": {
+    "login": "Sign In"
+  }
+}
+```
+
+---
+
+### Does it work with Server Components?
+
+The `TranslationProvider` requires `"use client"` since it uses React Context. Wrap your layout:
+
+```jsx
+// app/layout.jsx
+"use client";
+
+import { TranslationProvider } from "l_i18n";
+
+export default function RootLayout({ children }) {
+  return (
+    <TranslationProvider config={config} localModules={modules}>
+      {children}
+    </TranslationProvider>
+  );
+}
+```
+
+---
+
+### How do I persist the language selection?
+
+Language is automatically saved to `localStorage` under `app_language`. It's restored on page reload.
+
+To manually control it:
+
+```javascript
+// Get saved language
+const savedLang = localStorage.getItem("app_language");
+
+// Clear saved language (will use default on next visit)
+localStorage.removeItem("app_language");
+```
+
+---
+
+## Troubleshooting
+
+### Error: "useTranslation must be used within TranslationProvider"
+
+**Cause:** You're trying to use `useTranslation()` outside of the provider.
+
+**Solution:** Make sure `TranslationProvider` wraps your entire app:
+
+```jsx
+// ❌ Wrong
+function App() {
+  const { t } = useTranslation(); // Error!
+  return <TranslationProvider>...</TranslationProvider>;
+}
+
+//  Correct
+function App() {
+  return (
+    <TranslationProvider config={config} localModules={modules}>
+      <Content /> {/* useTranslation works here */}
+    </TranslationProvider>
+  );
+}
+```
+
+---
+
+### Translations not updating when language changes
+
+**Cause:** Component not re-rendering on language change.
+
+**Solution:** Make sure you're using `useTranslation()` in the component:
+
+```jsx
+// ❌ Wrong - static import
+const title = t("home.title"); // Called once at module level
+
+//  Correct - inside component
+function Component() {
+  const { t } = useTranslation();
+  return <h1>{t("home.title")}</h1>; // Re-renders on change
+}
+```
+
+---
+
+### RTL not working
+
+**Cause:** `isRTL` correctly identifies the language, but the DOM isn't updating.
+
+**Solution:** Apply the `dir` attribute to your layout:
+
+```jsx
+function Layout({ children }) {
+  const { isRTL } = useTranslation();
+
+  return (
+    <div dir={isRTL ? "rtl" : "ltr"}>
+      {children}
+    </div>
+  );
+}
+```
+
+The library automatically sets `document.documentElement.dir`, but you may need to also set it on specific containers.
+
+---
+
+### Interpolation not working
+
+**Cause:** Incorrect placeholder syntax or wrong parameter type.
+
+**Solution:** Use `{variableName}` syntax and pass an object:
+
+```javascript
+// Translation
+"greeting": "Hello {name}!"
+
+// ❌ Wrong
+t("greeting", "John")  // String is treated as fallback
+
+//  Correct
+t("greeting", { name: "John" })  // → "Hello John!"
+```
+
+---
+
+### TypeScript errors with t() function
+
+**Cause:** TypeScript doesn't know the translation keys.
+
+**Solution:** The `t` function accepts any string key. For stricter typing, you can create a typed wrapper:
+
+```typescript
+import { useTranslation } from "l_i18n";
+
+type TranslationKeys = 
+  | "home.title" 
+  | "home.subtitle" 
+  | "auth.login";
+
+export function useTypedTranslation() {
+  const context = useTranslation();
+  
+  return {
+    ...context,
+    t: (key: TranslationKeys, params?: Record<string, any>) => 
+      context.t(key, params)
+  };
+}
+```
+
+---
+
+### Hydration mismatch in Next.js
+
+**Cause:** Server and client render different languages.
+
+**Solution:** This can happen if the server doesn't have access to `localStorage`. The library handles this gracefully, but you might see a flash. To minimize it:
+
+```jsx
+// Suppress hydration warning on the html element
+<html lang={lang} suppressHydrationWarning>
+```
+
+---
+
+### Loading state shows blank page
+
+**Cause:** The default loading state shows a minimal loader.
+
+**Solution:** Customize the loading UI by not using the built-in loader:
+
+```jsx
+function App() {
+  return (
+    <TranslationProvider config={config} localModules={modules}>
+      <ContentWithCustomLoading />
+    </TranslationProvider>
+  );
+}
+
+function ContentWithCustomLoading() {
+  const { loading } = useTranslation();
+
+  if (loading) {
+    return <YourCustomLoader />;
+  }
+
+  return <MainContent />;
+}
+```
+
+---
+
+## Still Need Help?
+
+-  [Open a GitHub Issue](https://github.com/Hassool/l_i18n/issues)
+-  [Start a Discussion](https://github.com/Hassool/l_i18n/discussions)
